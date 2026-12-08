@@ -1,0 +1,13 @@
+{
+  "name": "warfront-server",
+  "version": "5.7.0",
+  "description": "Online multiplayer server for Warfront (战争风云) — WebSocket room service with authoritative game core.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,6 @@
+node_modules/
+*.log
+server/cloudsaves/
+server/replays/
+server/matches/
+__pycache__/
