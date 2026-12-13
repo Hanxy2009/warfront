@@ -4426,7 +4426,7 @@ function r36LosClear(u, T, tx, ty){   /*__R36C__ 行军直线视线：分段采�
 }
 function followFlow(u, dt){
   var T = UNIT_TYPES[u.type];
-  /*__R19A__ P4: 到达滞回——done 后 1.2s 抑制窗内（≤34px）不重启移动，根治推挤回弹摇曳（手稿10/贴吧T4）*/
+  /*__R19A__ P4: 到达滞回——done 后 1.2s 抑制窗内（≤34px）不重启移动，根治推挤回弹摇曳（手稿10/社区论坛T4）*/
   if(u.arriveHold17 && NOW() < u.arriveHold17){
     /*__R33B__ G2 滞回强化：done 判定改个人槽位落点（编队各归各位），窗 34→44，区内自展续窗（拥挤区内永久驻停，被推超 44px 才恢复移动）*/
     if(u.flowX !== null && u.flowX !== undefined){
@@ -5878,7 +5878,7 @@ function updateUnit(u, dt){
       separate(u, dt);
       return;
     }
-    if(u.target && !T.super){   /*__R24C__ T5 炮塔平滑转向（贴吧：炮管恒朝一个方向）——追击/交战全程 6rad/s 跟目标；原仅 inRange 内瞬跳*/
+    if(u.target && !T.super){   /*__R24C__ T5 炮塔平滑转向（社区论坛：炮管恒朝一个方向）——追击/交战全程 6rad/s 跟目标；原仅 inRange 内瞬跳*/
       var ty5 = u.target.kind === 'unit' ? drawY(u.target) : u.target.y;
       var wa5 = Math.atan2(ty5 - drawY(u), u.target.x - u.x);
       var d5 = wa5 - u.angle; while(d5 > Math.PI) d5 -= TAU; while(d5 < -Math.PI) d5 += TAU;
@@ -17185,7 +17185,7 @@ function findRandomSpawnPoints(count){
     return { x: x, y: y };
   }
   var tries = 0;
-  var baseMin = Math.max(900, Math.min(1100, WORLD.w * 0.22));   /*__R24C__ T1 贴吧：默认图贴脸——随机图敌我间距下限 600→900（改回 600 可回退）*/
+  var baseMin = Math.max(900, Math.min(1100, WORLD.w * 0.22));   /*__R24C__ T1 社区论坛：默认图贴脸——随机图敌我间距下限 600→900（改回 600 可回退）*/
   while(points.length < count && tries < 8000){
     tries++;
     var p = tryPlace(baseMin);
@@ -17302,7 +17302,7 @@ var cfg = {
   customMode: { tech:'full', buildUpg:'on', armyUpgrade:false, econ:1, unitCap:false },
   unitCapMode: 'auto',         // v5.0 PART 7：auto=随模式（默认无上限）/on/off
   aiCommander: { enabled:false, land:true, navy:true, air:true, base:true, upgrade:true, mining:true, strategy:'balanced' },
-  ais: [ { difficulty:'normal', strategy:'balanced', team:1 } ]   /*__R19B__ T2 贴吧#6：默认 AI=1（原 2 个同盟 AI；changelog 标注可回退）*/
+  ais: [ { difficulty:'normal', strategy:'balanced', team:1 } ]   /*__R19B__ T2 社区论坛#6：默认 AI=1（原 2 个同盟 AI；changelog 标注可回退）*/
 };
 // v5.1.0：AI 指挥官设置持久化（失败不影响对局）
 try{
@@ -18031,7 +18031,7 @@ document.getElementById('addAI').addEventListener('click', function(){
 document.getElementById('singleBtn').addEventListener('click', function(){
   gameMode = 'single';
   if(!HEADLESS) v5ModeExplicit = true;   // v5.0 PART 6：真实 UI 开局按所选模式生效（默认 normal=满科技）
-  cfg.ais = [{ difficulty:'normal', strategy:'balanced', team:1 }];   /*__R19B__ T2 贴吧#6：指挥模式默认 AI=1（原两队；可回退）*/
+  cfg.ais = [{ difficulty:'normal', strategy:'balanced', team:1 }];   /*__R19B__ T2 社区论坛#6：指挥模式默认 AI=1（原两队；可回退）*/
   document.querySelector('#settingsPanel .menu-title').textContent = '玩前设置';   // v5.1.5 M2：玩前设置界面
   if(window.v515SyncSetupRows) v515SyncSetupRows();
   document.getElementById('humanTeamSetting').style.display = 'flex';
@@ -18377,7 +18377,7 @@ function r26VerDlInit(body){
       { n: 'WU 服', u: 'http://<pc-lan-ip>:8092' },
       { n: 'Tailscale', u: 'http://<tailscale-ip>' },
       { n: 'IPv6·Pi', u: 'http://[2408:832e:6490:8a41::1001]' },
-      { n: 'Funnel 公网', u: 'https://pi4b.taildd411c.ts.net' }
+      { n: 'Funnel 公网', u: 'https://<pi-node>.<tailnet>.ts.net' }
     ];
     if(spBox26) spBox26.innerHTML = '测速中…（各通道拉取 1.9MB 探针文件）';
     var rows26 = [];

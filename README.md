@@ -2,7 +2,7 @@
 
 一款**单文件 HTML5 即时战略（RTS）**游戏：全部代码、美术（程序化绘制）与音效都在一个 `game5.html` 里，双击即玩，无需构建、无需联网。
 
-> **在线游玩**：<https://pi4b.taildd411c.ts.net/game5.html>
+> **在线游玩**：<https://<pi-node>.<tailnet>.ts.net/game5.html>
 > （公开演示服，包含多人联机房间）
 
 ---
