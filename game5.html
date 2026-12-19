@@ -638,7 +638,7 @@ body.rw-landscape #zoomWrap{top:auto;bottom:12px;transform:none;}
 <div id="safeR" style="position:fixed;top:0;right:0;width:env(safe-area-inset-right,0px);height:0;pointer-events:none;visibility:hidden;"></div>
 <div id="mainMenu"><div id="audioBtnMenu" class="audioBtn26" style="position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:130;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(15,26,44,.9);border:1px solid rgba(125,165,225,.4);font-size:18px;cursor:pointer;user-select:none">🎵</div><div class="menu-box">
   <div class="menu-title">战争风云</div>
-  <div class="menu-sub">战 术 版 <span id="menuVer">v5.8.25</span>   <!--__R28V__-->   <!--__R27V__-->   <!--__R26J__-->   <!--__R25E__-->   <!--__R24G__--><!-- __R158_VER__ --><!-- __V518_F9A__ --></div>
+  <div class="menu-sub">战 术 版 <span id="menuVer">v5.8.28</span>   <!--__R28V__-->   <!--__R27V__-->   <!--__R26J__-->   <!--__R25E__-->   <!--__R24G__--><!-- __R158_VER__ --><!-- __V518_F9A__ --></div>
   <button class="big-btn" id="loadSaveBtn" style="display:none;background:linear-gradient(135deg,#fcd34d,#f59e0b 45%,#d97706);box-shadow:0 8px 26px rgba(245,158,11,.5);color:#2b1a00;">读取存档</button>
   <div class="menu-cards">
   <button class="mcard" id="singleBtn"><span class="mc-art mc-single"></span><span class="mc-t">单人游戏</span></button>
@@ -655,6 +655,9 @@ body.rw-landscape #zoomWrap{top:auto;bottom:12px;transform:none;}
   <div class="changelog" id="changelog">
     <div class="cl-head" id="clHead"><div class="cl-title">更新日志 v5.8.6</div><!-- __R158_CLT__ --><!-- __V518_F9B__ --><div class="cl-arrow">▼</div></div>
     <div class="cl-wrap">
+    <div class="cl-item">- v5.8.28 R50 体验轮：①<strong>新手引导自动弹</strong>：无存档且未完成教程的新玩家，约 10 秒自动打开新手教程；②<strong>框选反馈</strong>：框选无单位时提示「框选范围内没有单位」；③<strong>文案优化</strong>：战败结算改为「已自动存档」。</div>
+    <div class="cl-item">- v5.8.27 R48 检验轮（修）：新手护佑「先手解除」判定修复——此前手动下令开火不解除护佑；核弹直伤同理；测试补丁可复现。</div>
+    <div class="cl-item">- v5.8.26 R48 检验轮：①**联机房间列表**显示房间号，同名房间可区分；②**新手护佑**：玩家手动发射核弹也会解除护佑（先手判定补全）；③测试脚本量具补全，不影响玩法。</div>
     <div class="cl-item">- v5.8.25 R47 体验轮：①**护佑倒计时可见**：单人局护佑期顶部显示「护佑 Ns」倒计时，并按「先建采集站→造兵营→布防」分阶段提示；②**预警提示延长**：护佑结束预警由一闪而过改为延长停留，便于及时布防。</div>
     <div class="cl-item">- v5.8.24 R46 打磨轮（修2）：①**新手护佑**：护佑期内敌方单位不再伤害玩家；玩家主动出击（手动下令攻击）后才解除护佑；②**测试量具**：修正测试脚本，不影响玩法。</div>
     <div class="cl-item">- v5.8.22 R46 打磨轮：①**新手护佑修复**：护佑期内敌方单位不再伤害玩家；此前仅推迟「首波进攻」调度，已在场的零散敌人（如坦克）仍会打破护佑；②**测试量具**：修正测试脚本量具，不影响玩法。</div>
@@ -5231,6 +5234,8 @@ var R44_NAN3 = true;
 var R45_GRACE2 = true;
 var R46_GRACE_SHIELD = true;
 var R47_GRACE_UI = true;              /*__R47GRACEUI__ 护佑倒计时 HUD + 预警 toast 6s + 阶段提示（false=回旧）*/          /*__R46SHIELD__ 护佑期单位级封口：AI→玩家伤害豁免（false=回旧：只钳 wave）*/              /*__R45GRACE2__ 护佑体感定档：easy 400 / normal 240 + 结束前 30s 预警（false=回旧 easy 240 / normal 180）*/               /*__R44NAN3__ 地形范围检查 isFinite 守卫（NaN 坐标致 terrain[NaN] 抛错）*/        /*__R43TGRACE__ 宽限分档：easy=240 / normal=R43_GRACE_S（false=仅 normal 180 旧行为）*/
+var R50_TUT_AUTO = true;              /*__R50TUT__ 新手教程自动弹（单人新档：无存档且教程 0 完成，开局 10s 打开一次；false=回旧）*/
+var r50TutShown = false;                   /*__R50TUT__*/
 var R43_GRACE_OVR = null;         /*__R43GRACE2__ 测试桥覆盖（null=用 R43_GRACE_S；仅 RW.setEarlyGrace 写入，默认行为不变）*/
 var R43_W1_CAP = 1.0;
 var R43_LIFT_AUTO = true;           /*__R43LIFTAUTO__ 玩家跨域移动按己方乘具选海运/空运（原写死 air=只认运输机→只有登陆艇的玩家永久等）*/
@@ -13154,7 +13159,7 @@ function v520NukeBldTick(b, dt){
 }
 function v520NukeExplode(n){
   V520_NUKE_STATS.landed++;   /*__R153H__*/
-  var R = V520_SUPER_TUNING.nukeBlastR, dmg = v520NukeDmgOf(n.ammo), src = { owner: n.owner };
+  var R = V520_SUPER_TUNING.nukeBlastR, dmg = v520NukeDmgOf(n.ammo), src = { owner: n.owner, manual: (R46_GRACE_SHIELD && n.owner === 0) ? 1 : 0 };   /*__R46SHIELD__ 玩家手动核弹=先手意图（解除护佑）*/
   for(var i = 0; i < units.length; i++){
     var u = units[i];
     if(u.dead || isAlly(n.owner, u.owner)) continue;
@@ -16580,7 +16585,7 @@ function finishBoxSelect(){
         selection = chosen;
       }
       showToast('框选 ' + picked.length + ' 个 → 选中 ' + selection.length + ' 个');
-    } else if(!boxAdd){ selection = []; }
+    } else if(!boxAdd){ selection = []; showToast('框选范围内没有单位'); }   /*__R50P2__ I6：框选落空给反馈*/
     renderUI();
   }
 }
@@ -22673,6 +22678,15 @@ function loop(now){
       if(sR520 && sR520.kind === 'unit') v501ShowUnitInfo(sR520); else v501ShowBuildingInfo(sR520);   // v5.1.5 P2 进度刷新 + v5.2.0 S1d(H) 分流
     }
     if(autosaveOn && gameMode === 'single' && !v517InOnlineRoom()){   // v5.1.7 R8-P1-b：联机不覆盖单机存档
+    if(R50_TUT_AUTO && !r50TutShown && gameMode === 'single' && !v517InOnlineRoom() && typeof tut517DoneCount === 'function'){
+      r50TutShown = true;
+      try{
+        var hasSave = false; try{ hasSave = !!localStorage.getItem(SAVE_KEY); }catch(e50s){}
+        var tutDone = 0; try{ var d50 = JSON.parse(localStorage.getItem(TUT517_KEY) || '{}'); for(var k50 in TUT517_LESSONS) if(d50[TUT517_LESSONS[k50].id]) tutDone++;
+        }catch(e50t){}
+        if(!hasSave && tutDone === 0 && typeof v517TutOpen === 'function'){ setTimeout(function(){ try{ if(gameMode==='single' && started && !gameOver) v517TutOpen(); }catch(e50o){} }, 10000); }
+      }catch(e50a){}
+    }
       autoT += dt;
       var th = autoSaveDone ? 90 : 45;
       if(autoT > th){ autoT = 0; autoSaveDone = true; saveGameData(true); }
@@ -22707,7 +22721,7 @@ setTimeout(function(){ resizePreview(); syncMapUI(); syncModeUI(); regeneratePre
 // ---- 无头调试桥：Agent 经 window.RW 读写对局 ----
 if(true){   /*__R20D__ 桥无条件挂载（渲染模式实机游玩/审查需要；块内容=只读桥+测试钩子零副作用；原 if(HEADLESS) 使渲染模式从未有桥）*/
   RW = {
-    version: '5.8.25', /* __V518_F9C__ __R158_RWV__ __R32V__*/
+    version: '5.8.28', /* __V518_F9C__ __R158_RWV__ __R32V__*/
     getOreMult: function(){ return oreMult514(); },
     setOreLevel: function(v){ cfg.oreLevel = (v === 'low' || v === 'rich') ? v : 'std'; },
     workshopList: function(){
@@ -23643,7 +23657,7 @@ if(HEADLESS){
 
 // ==== v4.8.x online 客户端桥（构建注入；不含任何主线逻辑改动） ====
 window.__ONLINE = {
-  version: '5.8.25-online',   /*__R32V__*/
+  version: '5.8.28-online',   /*__R32V__*/
   // v5.1.6 P0b：room.js 需要的服务器桥方法补齐（此前缺 5 个 → 房间 worker 开局即崩「清理死房」）
   unitsRaw: function(){ var out=[]; for(var i=0;i<units.length;i++){ var u=units[i]; if(u.dead) continue; out.push({id:u.id,t:u.type,o:u.owner,x:u.x,y:u.y,a:u.bodyAngle||0,atk:u.attackTarget?1:0,tgt:u.target?1:0,hp:u.hp,mv:u.moveTo?1:0,rep:u.repairTarget&&!u.repairTarget.dead?1:0,repId:u.repairTarget?u.repairTarget.id:null,repAge:u.repairSince?+(NOW()-u.repairSince).toFixed(1):null,bt:u.buildTarget&&!u.buildTarget.dead?u.buildTarget.id:null,hn:u.harvestNode&&!u.harvestNode.dead?1:0,up:u.upgradeTarget&&!u.upgradeTarget.dead?u.upgradeTarget.id:null,nup:u.nodeUpgradeTarget&&!u.nodeUpgradeTarget.dead?1:0,slt:u.seaLift?1:0,stuck:u.stuckTimer>3?1:0}); } return out; },
   buildingsRaw: function(){ var out=[]; for(var i=0;i<buildings.length;i++){ var b=buildings[i]; if(b.dead) continue; out.push({id:b.id,t:b.type,o:b.owner,x:b.x,y:b.y,hp:b.hp,mhp:b.maxHp,w:b.w,h:b.h,prog:b.progress||0,complete:!!b.complete,upg:!!b.upgrading}); } return out; },
@@ -29397,7 +29411,7 @@ function v520MatchUpload(rec){
     var doFetch = function(sig){ return fetch(base + '/api/matchsave', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, signal: sig }); };
     var finish = function(ok){
       if(ok){ R28_UPLOAD.ok++; R28_UPLOAD.fails = 0; R28_UPLOAD.note = '本局数据已上传（仅统计与事件流，不含个人信息）'; }
-      else { R28_UPLOAD.fails++; R28_UPLOAD.note = '本局已存本地（上传失败静默）'; }
+      else { R28_UPLOAD.fails++; R28_UPLOAD.note = '已自动存档'; }   /*__R50P2__ I10：战败结算人话文案（技术腔改口）*/
       try{ if(window.__rwUpNote17) window.__rwUpNote17(); }catch(e6n){}
     };
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
@@ -30384,7 +30398,7 @@ function renderRooms(rooms){
     var live = r.status === 'running' || r.time > 0;   // v4.8.15：状态点（黄=等待 绿=进行中 灰=已结束）
     info.querySelector('.rwon-dot').className = 'rwon-dot ' + (r.status === 'over' ? 'over' : (live ? 'live' : 'wait'));
     info.querySelector('.nm').textContent = (r.hidden ? '🔒 ' : '') + r.name;
-    info.querySelector('.ri').textContent = roomLine(r);
+    info.querySelector('.ri').textContent = roomLine(r) + ' #' + (r.id || '');   /*__R48ID__ I2：房间列表显示房间号（同名房可区分）*/
     var btns = document.createElement('div'); btns.className='rbtns';
     function mk(label, role){ var b=document.createElement('button'); b.className='rwon-btn'; b.textContent=label; b.addEventListener('click', function(){ send({t:'join', room:r.id, role:role}); }); return b; }
     if(r.status !== 'over'){
